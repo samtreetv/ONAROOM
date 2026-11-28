@@ -2053,6 +2053,7 @@ function pskyPose(slot, total, fm, sd) {
   return [Math.sin(a) * r, 4.2 + (slot % 3) * 2.6 + waveRing * 0.45, -Math.cos(a) * r, -0.1, -a, jitter * 0.06, 1.04];
 }
 
+const PSKY_FACES = ["XD", "XP", ":D", ":)", ";)", ":P", "<3", "^_^", ":O", "T_T", "o_O", ">:)", ":3", ":')", "B)", "^o^", ">_<", "-_-", ":/", ":|", ":(", "D:", "owo", "uwu", ";D", "=)", "=D", ":S", "8)", ":*", "^^", "._.", "xD", "xP", ":-)", ":-D", ";-)", "=P", ":]", ":[", ">.<", "^.^", "0_0", ":x", ":v", "\\o/", "</3", "(:", "c:", ";_;", "o/", ":^)", ">:D", ":b"];
 function pskyBuildAtlas() {
   const c = document.createElement('canvas');
   c.width = 1024; c.height = 1024;
@@ -2071,21 +2072,10 @@ function pskyBuildAtlas() {
     x.beginPath();
     if (x.roundRect) x.roundRect(x0, y0, w, h, 10); else x.rect(x0, y0, w, h);
     x.fill(); x.stroke();
-    if (i < 52) {
-      const s = suits[Math.floor(i / 13)], r = ranks[i % 13];
-      x.fillStyle = s[2]; x.globalAlpha = 0.15; x.fillRect(x0 + 10, y0 + h * 0.34, w - 20, h * 0.32); x.globalAlpha = 1;
-      x.fillStyle = s[1]; x.font = '700 22px system-ui,sans-serif'; x.textAlign = 'left'; x.textBaseline = 'top';
-      x.fillText(r, x0 + 11, y0 + 9); x.font = '700 18px system-ui,sans-serif'; x.fillText(s[0], x0 + 11, y0 + 32);
-      x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 44px system-ui,sans-serif';
-      x.fillText(s[0], x0 + w * 0.5, y0 + h * 0.52);
-      x.font = '700 16px system-ui,sans-serif'; x.textAlign = 'right'; x.textBaseline = 'bottom';
-      x.fillText(r, x0 + w - 11, y0 + h - 9);
-    } else if (i < 54) {
-      const sun = i === 52, cx = x0 + w * 0.5, cy = y0 + h * 0.46;
-      x.fillStyle = sun ? '#e94f37' : '#2659b8'; x.beginPath(); x.arc(cx, cy, 26, 0, TAU); x.fill();
-      x.fillStyle = sun ? '#f5c249' : '#65c4a6'; x.beginPath(); x.arc(cx, cy, 13, 0, TAU); x.fill();
-      x.fillStyle = '#182032'; x.font = '700 14px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillText(sun ? 'SOL' : 'SKY', cx, y0 + h - 18);
+    if (i < 54) {   // v26: every card is an emoticon, in ONAROOM's yellow game letters
+      const t = PSKY_FACES[i]; let fs = 46; x.font = '700 ' + fs + 'px "Pixelify Sans", sans-serif';
+      while (fs > 18 && x.measureText(t).width > w - 18) { fs -= 2; x.font = '700 ' + fs + 'px "Pixelify Sans", sans-serif'; }
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#000'; x.fillText(t, x0 + w * 0.5 + 3, y0 + h * 0.5 + 3); x.fillStyle = '#ffff00'; x.fillText(t, x0 + w * 0.5, y0 + h * 0.5);
     } else {
       const cx = x0 + w * 0.5, cy = y0 + h * 0.5;
       x.strokeStyle = 'rgba(245,224,170,.48)'; x.lineWidth = 1.5; x.strokeRect(x0 + 10, y0 + 10, w - 20, h - 20);
