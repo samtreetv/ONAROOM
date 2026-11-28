@@ -320,7 +320,11 @@ const THEMES = [
 const DEFCFG = { n: 9, t: 0, s: 0 };
 function parseCfg(code) { const m = /-([3-9abc])([0-5])([0-3])$/.exec(code || ''); return m ? { n: parseInt(m[1], 36), t: +m[2], s: +m[3] } : Object.assign({}, DEFCFG); }
 const cfgTag = c => c.n.toString(36) + c.t + c.s;
-let CFG = parseCfg((location.hash || '').slice(1).toLowerCase());
+let CFG = (() => { const h = (location.hash || '').slice(1).toLowerCase(); if (/^[a-z0-9-]{3,32}$/.test(h) && h !== 'lobby') return parseCfg(h);
+  // v22: the lobby is a random room, the same for everyone, new each day (UTC)
+  let x = 7; for (const ch of new Date().toISOString().slice(0, 10)) x = (Math.imul(x, 31) + ch.charCodeAt(0)) >>> 0;
+  const r = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }; r(); r(); r();
+  return { n: 3 + Math.floor(r() * 10), t: Math.floor(r() * THEMES.length), s: Math.floor(r() * SHAPES.length) }; })();
 const THEME = () => Object.assign({}, THEMES[CFG.t] || THEMES[0], { say: '#ffff00', sh: 'rs', ink: '#000' }),   // yellow game text everywhere
   SHAPE = () => SHAPES[CFG.s] || SHAPES[0];
 // how far out a point is, measured in the room's own shape (a circle, a rounded square, an oval or a rounded rectangle)
@@ -556,8 +560,8 @@ const CODE_RE = /^[a-z0-9-]{3,32}$/;
 function newCode() { const w = ['sky', 'blue', 'orb', 'mirror', 'cloud', 'halo', 'drift', 'glass']; return w[Math.floor(Math.random() * w.length)] + '-' + Math.random().toString(36).slice(2, 6); }
 let CODE = (location.hash || '').slice(1).toLowerCase();
 if (!CODE_RE.test(CODE)) CODE = 'lobby';   // the plain link is one shared room, so a pasted link without a code still brings everyone together
-// the lobby is call mode: a plain blue space seen from above, just the orbs, everyone heard at full volume. Rooms keep the whole world
-const LOBBY = CODE === 'lobby';
+// v22: the lobby is a room you float into like any other (call mode is off)
+const LOBBY = false;
 $('lroom').textContent = CODE === 'lobby' ? 'lobby' : CODE;
 addEventListener('hashchange', () => { const h = (location.hash || '').slice(1).toLowerCase() || 'lobby'; if (h !== CODE && CODE_RE.test(h)) location.reload(); });
 function freshRoom() { try { sessionStorage.setItem('onaroom.host', '1'); } catch (e) {} location.hash = newCode(); location.reload(); }
