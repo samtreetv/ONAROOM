@@ -34,6 +34,7 @@ Live: **https://samtreetv.github.io/ONAROOM/**
 - Pixelify Sans and Noto Emoji: SIL Open Font License.
 
 ## Versions
+- **v25:** making a room: 🃏 in architect turns the paper sky (ORO25) on or off for that room. It's saved in the link (a `p` at the end). In those rooms the host can turn the paper sky and its deck on with 🃏 or P. Other rooms are unchanged. Your orb's engine starts at 50% volume.
 - **v24:** 12 orbs instead of 24, the ones Sam kept, in his order.
 - **v23:** the landing is always the same blue; the room's colours are a surprise when you float in.
 - **v22:** the lobby is back to a room you float into, with a random shape, windows and theme that everyone shares and that changes each day; closer-is-louder works there again.

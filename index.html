@@ -131,6 +131,31 @@ button,input{outline:none}
 #follow span{font:700 14px var(--pix);color:var(--say);text-shadow:var(--saysh)}
 @media (max-width:470px){#follow{top:calc(env(safe-area-inset-top,0px) + 100px)}#follow span{font-size:12px}.lacts{gap:28px}}
 @media (prefers-reduced-motion:reduce){#tip{transition:none}.tile,.ob,#lorb,#skyfan .ob,.shr{transition:none!important;animation:none!important}}
+
+/* === ONAROOM PAPER SKY CARD LOBBY (ROUTE 2 — HOST UNIFORM DECK BAR) === */
+#psky-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:34;width:min(820px,calc(100vw - 24px));background:rgba(247,243,234,.96);color:#171614;border:1px solid rgba(23,22,20,.18);box-shadow:0 12px 34px rgba(14,18,28,.22);font:500 12px/1.25 system-ui,-apple-system,sans-serif;transition:transform .22s cubic-bezier(.16,1,.3,1),opacity .2s}
+#psky-bar.dark{background:rgba(15,24,42,.95);color:#f3efe6;border-color:rgba(243,239,230,.18)}
+#psky-bar.collapsed{transform:translate(-50%,calc(100% - 34px))}
+#psky-bar .ps-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;border-bottom:1px solid rgba(127,127,127,.18)}
+#psky-bar .ps-title{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+#psky-bar .ps-meta{font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;opacity:.7;white-space:nowrap}
+#psky-bar .ps-acts{display:flex;align-items:center;gap:6px}
+#psky-bar .ps-body{padding:9px 12px 11px;display:flex;flex-direction:column;gap:8px}
+#psky-bar .ps-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#psky-bar .ps-btn{height:30px;padding:0 10px;border:1px solid rgba(127,127,127,.28);background:transparent;color:inherit;font:600 11.5px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+#psky-bar .ps-btn:hover{background:rgba(127,127,127,.14)}
+#psky-bar .ps-btn.on{background:#171614;color:#f7f3ea;border-color:#171614}
+#psky-bar.dark .ps-btn.on{background:#f2be22;color:#141821;border-color:#f2be22}
+#psky-bar .ps-sw{display:inline-block;width:9px;height:9px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.22)}
+#psky-bar .ps-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:2px}
+#psky-bar .ps-sl{display:flex;align-items:center;gap:8px;font-size:11px}
+#psky-bar .ps-sl label{min-width:74px;opacity:.78;white-space:nowrap}
+#psky-bar .ps-sl input{flex:1;accent-color:#e6392e;cursor:pointer}
+#psky-bar .ps-sl b{min-width:34px;text-align:right;font:600 11px ui-monospace,monospace}
+#psky-guest{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:33;padding:7px 14px;background:rgba(247,243,234,.94);color:#171614;border:1px solid rgba(23,22,20,.16);font:600 11.5px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 24px rgba(14,18,28,.16)}
+#psky-guest.dark{background:rgba(15,24,42,.94);color:#f3efe6;border-color:rgba(243,239,230,.18)}
+@media (max-width:600px){#psky-bar .ps-sliders{grid-template-columns:1fr}#psky-bar .ps-meta{display:none}}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Noto+Emoji:wght@700&display=swap" rel="stylesheet"><style>
@@ -247,6 +272,8 @@ button,input{outline:none}
   <div id="spec" class="ui" hidden><div id="specl"></div><div id="specname"></div><div id="specr"></div><div id="specx"></div></div>
   <div id="wcard" class="ui" hidden role="dialog" aria-label="Window"></div>
   <div id="solar" class="ui" hidden role="dialog" aria-label="Menu"><div id="solp"></div><button id="solc" type="button" class="ob" aria-label="Back"></button><div id="solw" aria-live="polite"></div></div>
+  <div id="psky-bar" class="ui" hidden></div>
+  <div id="psky-guest" class="ui" hidden></div>
   <div id="tip" aria-live="polite"></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -319,9 +346,9 @@ const THEMES = [
   { n: 'peach', sky: ['#d9653b', '#f2a35e', '#ffeacb', '#f5c08e'], glass: ['rgba(255,246,232,.66)', 'rgba(255,222,190,.5)'], line: '#fff0c8', say: '#fff3c4', sh: 'rs', ink: '#5a2408' },
   { n: 'mint', sky: ['#1f8a7a', '#5cc9b0', '#d9f7ed', '#9fe3cf'], glass: ['rgba(240,255,250,.64)', 'rgba(200,240,228,.46)'], line: null, say: '#ffffff', sh: 'rs', ink: '#0b4a3e' },
   { n: 'mono', sky: ['#8ea4bd', '#c4d2e1', '#f5f8fb', '#dce5ee'], glass: ['rgba(255,255,255,.8)', 'rgba(232,235,240,.66)'], line: '#1d2433', say: '#1d2433', sh: 'glow-w', ink: '#ffffff' }];
-const DEFCFG = { n: 9, t: 0, s: 0 };
-function parseCfg(code) { const m = /-([3-9abc])([0-5])([0-3])$/.exec(code || ''); return m ? { n: parseInt(m[1], 36), t: +m[2], s: +m[3] } : Object.assign({}, DEFCFG); }
-const cfgTag = c => c.n.toString(36) + c.t + c.s;
+const DEFCFG = { n: 9, t: 0, s: 0, p: 0 };
+function parseCfg(code) { const m = /-([3-9abc])([0-5])([0-3])(p?)$/.exec(code || ''); return m ? { n: parseInt(m[1], 36), t: +m[2], s: +m[3], p: m[4] ? 1 : 0 } : Object.assign({}, DEFCFG); }   // v25: a trailing p = this room has the paper sky (ORO25)
+const cfgTag = c => c.n.toString(36) + c.t + c.s + (c.p ? 'p' : '');
 let CFG = (() => { const h = (location.hash || '').slice(1).toLowerCase(); if (/^[a-z0-9-]{3,32}$/.test(h) && h !== 'lobby') return parseCfg(h);
   // v22: the lobby is a random room, the same for everyone, new each day (UTC)
   let x = 7; for (const ch of new Date().toISOString().slice(0, 10)) x = (Math.imul(x, 31) + ch.charCodeAt(0)) >>> 0;
@@ -590,7 +617,7 @@ function takeSeat(s, spawn) {
    (a computer before a phone, then whoever came first) becomes the hub: if two people can't reach each other
    directly, the hub passes their moves, words, windows and voices along. Nothing changes when everyone can reach everyone. */
 let A_fwd = null, A_see = null;
-const NET = { H: null, RELAYED: new Set(['hi', 'pos', 'say', 'cam', 'sky', 'scr', 'win']), STR: new Map(), SENT: new Set(), t: 0, away: 0, lost: 0 };
+const NET = { H: null, RELAYED: new Set(['hi', 'pos', 'say', 'cam', 'sky', 'scr', 'win', 'psky']), STR: new Map(), SENT: new Set(), t: 0, away: 0, lost: 0 };
 const MYDV = matchMedia('(pointer: fine)').matches && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 1 : 0;   // 1 = a computer
 const blocked = id => Array.isArray(window.__RELAYS) && window.__BLOCK === id;   // local test hook only: pretend this direct link failed
 function directIds() { const r = []; for (const [id, A] of OTHERS) if (A.direct && !blocked(id)) r.push(id); return r; }
@@ -646,7 +673,7 @@ function connect() {
   A_fwd.onMessage((d, { peerId }) => { if (blocked(peerId) || !d || typeof d.o !== 'string' || d.o === selfId || !NET.RELAYED.has(d.a) || !H[d.a]) return; const A = other(d.o); if (OTHERS.get(d.o) && !A.direct) { A.via = peerId; A.seen = performance.now(); } NET.fin = (NET.fin || 0) + 1; try { H[d.a](d.d, { peerId: d.o, metadata: null }); } catch (e) { NET.ferr = String(e); } });
   A_see.onMessage((d, { peerId }) => { if (blocked(peerId) || !d || !Array.isArray(d.ln)) return; const A = other(peerId); A.ln = new Set(d.ln.filter(x => typeof x === 'string').slice(0, 8)); A.dv = d.dv === 1 ? 1 : 0; A.jt = Number.isFinite(d.t) ? d.t : 0; A.direct = true; });
   A_hi = mk('hi'); A_pos = mk('pos'); A_say = mk('say'); A_cam = mk('cam'); A_want = room.makeAction('want'); A_sky = mk('sky');
-  A_scr = mk('scr'); A_win = mk('win'); A_wins = room.makeAction('wins');
+  A_scr = mk('scr'); A_win = mk('win'); A_wins = room.makeAction('wins'); A_psky = mk('psky'); A_psky.onMessage((d, { peerId }) => pskyRecv(d, peerId));
   A_sky.onMessage((d, { peerId }) => { const A = other(peerId); if (d && okSky(d.c)) { A.s = d.c; A.g = -1; if (A.have) skyLog(A, d.c); } else { A.s = null; A.g = Number.isInteger(d) && d >= 0 && d < SKIES.length ? d : -1; if (A.have && A.g >= 0) skyLog(A, SKIES[A.g].c.map(c => '#' + c.getHexString())); } aimSky(); });
   A_cam.onMessage((d, { peerId }) => setCamFlag(other(peerId), d === true));
   A_scr.onMessage((d, { peerId }) => setScrFlag(other(peerId), d === true));
@@ -665,7 +692,7 @@ function connect() {
     if (mySeat >= 0) A_hi.send(hiMsg(), { target: peerId }).catch(() => {});
     if (micStream) room.addStream(micStream, { target: peerId, metadata: { kind: 'mic' } }).catch(() => {});
     if (scrStream) room.addStream(scrStream, { target: peerId, metadata: { kind: 'scr' } }).catch(() => {});
-    const snap = winSnapshot(); if (snap.length) A_wins.send(snap, { target: peerId }).catch(() => {});
+    const snap = winSnapshot(); if (snap.length) A_wins.send(snap, { target: peerId }).catch(() => {}); if (pskyIsHost() && (PSKY.on || PSKY.v > 1)) pskySend(true, peerId);
   });
   room.onPeerLeave(({ peerId }) => dropPeer(peerId));
   A_hi.onMessage((d, { peerId }) => {
@@ -750,7 +777,7 @@ function attachVoice(A, stream) {
 }
 function level(m) { if (!m) return 0; m.an.getByteTimeDomainData(m.buf); let s = 0; for (let i = 0; i < m.buf.length; i++) { const d = (m.buf[i] - 128) / 128; s += d * d; } return Math.sqrt(s / m.buf.length); }
 const inCommons = p => rho(p.x, p.z) < COMMONS;
-function voiceGain(A) { if (!VOL.prox || LOBBY) return 1; if (presenterIds().has(A.id)) return 1; if (inCommons(pos) && inCommons(A.pos)) return 1; const d = pos.distanceTo(A.pos); return d < 50 ? 1 : clamp(1 - (d - 50) / 700, .12, 1); }
+function voiceGain(A) { if (!VOL.prox || LOBBY || PSKY.on) return 1; if (presenterIds().has(A.id)) return 1; if (inCommons(pos) && inCommons(A.pos)) return 1; const d = pos.distanceTo(A.pos); return d < 50 ? 1 : clamp(1 - (d - 50) / 700, .12, 1); }
 
 
 /* ---------- birds: schools of different birds, each on its own path, on a shared clock so everyone sees the same sky ----------
@@ -855,7 +882,7 @@ const _sc = new THREE.Color();
 function skyFrame(dt) { const k = 1 - Math.exp(-dt * 2.2); for (let i = 0; i < 4; i++) skyMat.uniforms[SKYU[i]].value.lerp(_sc.copy(skyGoal[i]).lerp(SPACEC[i], ALT.space * .92), k); }
 /* ---------- volume: your orb's sound, everyone, and each person (lives in the menu's 🔊 tab) ---------- */
 // every sound has its own level. Saved on this device only
-const VOL = { master: 1, voices: 1, orb: 1, others: .5, ui: 1, world: .5, prox: 1, win: {} };
+const VOL = { master: 1, voices: 1, orb: .5, others: .5, ui: 1, world: .5, prox: 1, win: {} };
 try { const s = JSON.parse(localStorage.getItem('onaroom.vol2') || 'null');
   if (s) { for (const k of ['master', 'voices', 'orb', 'others', 'ui', 'world', 'prox']) if (typeof s[k] === 'number' && s[k] >= 0 && s[k] <= 2) VOL[k] = s[k]; }
   else { const o = JSON.parse(localStorage.getItem('onaroom.vol') || '{}'); if (o.orb >= 0 && o.orb <= 1) VOL.orb = o.orb; if (o.all >= 0 && o.all <= 2) VOL.voices = o.all; } } catch (e) {}
@@ -1516,6 +1543,7 @@ function solNodes(id) {
     { p: 'moon', m: '🔤', w: PIX ? 'pixel letters' : 'clean letters', act: () => setFont(!PIX), live: () => PIX },
     { p: 'moon', m: '🔭', w: 'view from above', act: () => toggleView(), live: () => view === 'above' },
     { p: 'moon', m: '🎨', w: 'sky', act: () => { closeSolar(); skyFan(true); } },
+    ...(CFG.p ? [{ p: 'saturn', m: '🃏', w: PSKY.on ? 'exit paper sky' : 'paper sky', act: () => { closeSolar(); pskyToggleHost(); }, live: () => PSKY.on }] : []),
     { p: 'moon', m: '🔗', w: 'copy invite', act: () => copyInvite() },
     { p: 'moon', m: '✨', w: 'make a new room', act: () => freshRoom() }] };
   if (id === 'keys') return { center: ['neptune', '🕹', 'back'], items: [['🕹', 'forward · W ↑'], ['↔', 'turn · A D'], ['⏫', 'up · Space'], ['⏬', 'down · Shift'], ['⚡', 'boost · Q'], ['🎙', 'mic · M'], ['📢', 'hold to talk · T'], ['💬', 'words overhead · Enter'], ['🪐', 'this menu · I'], ['👆', 'double-tap a window or orb']].map(([m, w]) => ({ p: 'neptune', m, w, act: () => {} })) };
@@ -1727,8 +1755,9 @@ function archBuild() {
   ARCH.lastN = C.n; requestAnimationFrame(() => requestAnimationFrame(() => roll.querySelectorAll('.rcol').forEach(c => { c.style.transition = ''; c.style.transform = 'translateY(' + (-c.dataset.d) + 'em)'; })));
   r2.appendChild(orbBtn('moon', 40, '+', 'More windows', () => C.n < 12 && archSet({ n: C.n + 1 })));
   const r3 = row(); THEMES.forEach((T, k) => { const b = orbBtn([T.sky[2], T.sky[1], T.sky[0], T.sky[0]], k === C.t ? 50 : 38, null, T.n, () => archSet({ t: k })); if (k === C.t) b.classList.add('on'); r3.appendChild(b); });
-  const cap = document.createElement('div'); cap.className = 'acap'; cap.textContent = SHAPES[C.s].n + ' · ' + C.n + ' windows · ' + THEMES[C.t].n; A.appendChild(cap);
+  const cap = document.createElement('div'); cap.className = 'acap'; cap.textContent = SHAPES[C.s].n + ' · ' + C.n + ' windows · ' + THEMES[C.t].n + (C.p ? ' · paper sky' : ''); A.appendChild(cap);
   const r4 = row(); r4.appendChild(orbBtn('dark', 36, '✕', 'Back', archClose)); r4.appendChild(orbBtn('saturn', 44, '🎲', 'Randomize', () => archSet(randCfg())));
+  { const ps = orbBtn(C.p ? 'saturn' : 'moon', C.p ? 44 : 38, '🃏', 'Paper sky (ORO25) on or off', () => archSet({ p: C.p ? 0 : 1 })); if (C.p) ps.classList.add('on'); r4.appendChild(ps); }   // v25: paper sky on/off for the new room
   const go = orbBtn(myCol, 64, '+', 'Make this room', () => goRoom(ARCH.cfg)); go.classList.add('go'); r4.appendChild(go);
 }
 $('name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); landGo(); } e.stopPropagation(); });
@@ -1738,7 +1767,7 @@ function hudBuild() {
   const mic = orbBtn('sun', 40, '🎙', 'Microphone (M)', toggleMic); mic.id = 'mic'; h.appendChild(mic);
   const talk = orbBtn('moon', 40, '💬', 'Words overhead (Enter)', openChat); talk.id = 'talk'; h.appendChild(talk);
   const clr = orbBtn('moon', 34, '🧹', 'Clear your words (X)', () => setOverhead('')); clr.id = 'clr'; clr.hidden = !me.msg; h.appendChild(clr);
-  const mo = orbBtn(myCol, 48, '+', 'Menu (I)', () => toggleSolar()); mo.id = 'menuorb'; mo.insertAdjacentHTML('beforeend', '<span class="n" hidden></span>'); h.appendChild(mo);
+  const psb = orbBtn('saturn', 38, '🃏', 'Paper Sky Card Lobby (P · Host)', pskyToggleHost); psb.id = 'psky-hud-btn'; psb.hidden = !pskyIsHost(); if (CFG.p) h.appendChild(psb); const mo = orbBtn(myCol, 48, '+', 'Menu (I)', () => toggleSolar()); mo.id = 'menuorb'; mo.insertAdjacentHTML('beforeend', '<span class="n" hidden></span>'); h.appendChild(mo);
   applyMic(); camBadge();
 }
 function hudState() { const m = $('menuorb'); if (!m) return; m.classList.toggle('live', !!(camStream || scrStream)); }
@@ -1790,6 +1819,7 @@ addEventListener('keydown', e => {
   if (k === 'm') { toggleMic(); return; }
   if (k === 'c') { toggleCam(); return; }
   if (k === 'v') { toggleView(); return; }
+  if (k === 'p' && CFG.p) { pskyToggleHost(); return; }
   if (k === 'n') { freshRoom(); return; }
   if (k === 'x') { if (me.msg) setOverhead(''); return; }
   if (k === 's' && !e.repeat) { if (time - (inp.lastS || -9) < .3) hop(); inp.lastS = time; }
@@ -1879,7 +1909,7 @@ function frame(now) {
   fallFrame(dt);
   if (FORM.on) { FORM.since = FORM.since || now; if (now - FORM.since > 12000) { FORM.on = false; FORM.pin = null; FORM.k = 1; const bc = $('burst'); if (bc) bc.hidden = true; } } else FORM.since = 0;   // never get stuck forming
   if (FORM.pin) { pos.copy(FORM.pin); mv.speed = 0; mv.vy = 0; }
-  if (LOBBY && started) { pos.y = 3.2; mv.vy = 0; mv.speed = Math.min(mv.speed, 22); mv.hop = 0; const r = Math.hypot(pos.x, pos.z); if (r > 46) { pos.x *= 46 / r; pos.z *= 46 / r; } }   // the lobby is a flat calm space   // you stay exactly where you'll form
+  if ((LOBBY || PSKY.on) && started) { pos.y = 3.2; mv.vy = 0; mv.speed = Math.min(mv.speed, 22); mv.hop = 0; const r = Math.hypot(pos.x, pos.z); if (r > 46) { pos.x *= 46 / r; pos.z *= 46 / r; } }   // the lobby is a flat calm space   // you stay exactly where you'll form
   // ripples where you skim the mirror
   ripAcc += dt; if (pos.y < 7 && mv.speed > 3 && ripAcc > .12 && rho(pos.x, pos.z) < R0) { ripAcc = 0; ripple(pos.x, pos.z); }
   for (const R of RIPS) { R.t += dt; const k = R.t / 1.6; R.m.visible = k < 1; if (k < 1) { R.m.scale.setScalar(1.5 + k * 9); R.m.material.opacity = .35 * (1 - k); } }
@@ -1891,12 +1921,13 @@ function frame(now) {
   camA.set(pos.x * .2, 980, pos.z * .2 + 600); lookA.set(pos.x * .2, 0, pos.z * .2 - 30);
   camT.lerp(camA, viewK); look.lerp(lookA, viewK);
   if (FORM.snap) { camera.position.copy(camT); camera.lookAt(look); camera.fov = 60; camera.updateProjectionMatrix(); FORM.snap = false; }
-  if (LOBBY && started) { camera.position.set(pos.x, 58, pos.z + .01); camera.up.set(Math.sin(mv.yaw), 0, -Math.cos(mv.yaw)); camera.lookAt(pos.x, 0, pos.z); camera.fov = 50; camera.updateProjectionMatrix(); camera.up.set(0, 1, 0); SCALE.orb = 2.6; SCALE.label = 2.6; }   // straight down, turning with you
+  if (PSKY.on && started) { const ck = 1 - Math.exp(-dt * 4.2); camT.set(pos.x * 0.45 - Math.sin(mv.yaw) * 28, 16.5, pos.z * 0.45 + Math.cos(mv.yaw) * 28); look.set(pos.x * 0.35, 5.2, pos.z * 0.35); camera.position.lerp(camT, ck); camera.lookAt(look); camera.fov = lerp(camera.fov, 54, ck); camera.updateProjectionMatrix(); SCALE.orb = 1.65; SCALE.label = 1.65; }
+  else if (LOBBY && started) { camera.position.set(pos.x, 58, pos.z + .01); camera.up.set(Math.sin(mv.yaw), 0, -Math.cos(mv.yaw)); camera.lookAt(pos.x, 0, pos.z); camera.fov = 50; camera.updateProjectionMatrix(); camera.up.set(0, 1, 0); SCALE.orb = 2.6; SCALE.label = 2.6; }   // straight down, turning with you
   else if (!specCam(dt) && !FORM.pin) {
   camera.position.lerp(camT, 1 - Math.exp(-dt * (3.2 + viewK * 2)));
   camera.lookAt(look); camera.rotateZ(mv.roll * .35 * (1 - viewK));
   camera.fov = lerp(camera.fov, 60 + mv.speed * .25 * (1 - viewK), 1 - Math.exp(-dt * 3)); camera.updateProjectionMatrix(); }
-  sky.position.copy(camera.position); skyFrame(dt); BIRDS(); hubFrame(dt);
+  sky.position.copy(camera.position); if (!PSKY.on) { skyFrame(dt); BIRDS(); } hubFrame(dt);
   // the commons breathes; it glows when you're inside it
   const inside = inCommons(pos), cu = commons.material.uniforms.glow; cu.value = lerp(cu.value, inside ? .8 : .55 + .12 * Math.sin(time * 1.4), 1 - Math.exp(-dt * 3));
   PADM.forEach((m, i) => { m.material.opacity = (i === mySeat ? .75 : .4) + .1 * Math.sin(time * 1.2 + i); const A = i === mySeat ? me : [...OTHERS.values()].find(B => B.have && B.seat === i); m.material.color.set(A ? colOf(A) : SEATS[i].css); });
@@ -1912,9 +1943,9 @@ function frame(now) {
     if (A.v && ac) { const t = ac.currentTime, P = A.v.pan; if (P.positionX) { P.positionX.setValueAtTime(A.pos.x, t); P.positionY.setValueAtTime(A.pos.y, t); P.positionZ.setValueAtTime(A.pos.z, t); } else P.setPosition(A.pos.x, A.pos.y, A.pos.z); A.v.g.gain.setTargetAtTime(voiceGain(A) * pvol(A), t, .2); }
   }
   floorMat.uniforms.time.value = fallsMat.uniforms.time.value = ORB_T.value = time;
-  winFrame(dt); cardFrame(dt); tilesFrame(dt); solFrame(dt); landFrame(dt); syncTwins(); listen(); engineFrame(); netFrame(now);
+  if (!PSKY.on) { winFrame(dt); syncTwins(); } else { pskyFrame(dt); } cardFrame(dt); tilesFrame(dt); solFrame(dt); landFrame(dt); listen(); engineFrame(); netFrame(now);
   if (window.__CAM && Array.isArray(window.__RELAYS)) { const C = window.__CAM; if (C.follow) { camera.position.copy(C.follow.position).add(C.off); camera.lookAt(C.follow.position); } else { camera.position.copy(C.p); camera.lookAt(C.t); } }   // local test hook only
-  if (LOBBY) lobbyView();
+  if (PSKY.on) pskyApplyView(); else if (LOBBY) lobbyView();
   if (!warpRender(dt)) renderer.render(scene, camera);
 }
 aimSky(); for (let i = 0; i < 4; i++) skyMat.uniforms[SKYU[i]].value.copy(skyGoal[i]);
@@ -1923,6 +1954,460 @@ aimSky(); for (let i = 0; i < 4; i++) skyMat.uniforms[SKYU[i]].value.copy(skyGoa
   try { renderer.compile(scene, camera); if (L3.r) L3.r.compile(L3.sc, L3.cam); } catch (e) {}
   const lift = () => { if (++n < 6 || !fontsOK) return requestAnimationFrame(lift); boot.classList.add('gone'); setTimeout(() => boot.remove(), 900); }; requestAnimationFrame(lift);
   setTimeout(() => { fontsOK = true; }, 2500); }
+
+/* === ONAROOM PAPER SKY CARD LOBBY (ROUTE 2 — 6 STYLES + HOST UNIFORM DECK BAR) === */
+const PSKY_STYLES = [{"id":"pixel","l":"Pixel","ps":0.5,"d":0,"m":0,"sw":"#8cc2f2"},{"id":"stipple","l":"Stipple","ps":0.85,"d":0,"m":1,"sw":"#f5c762"},{"id":"blueprint","l":"Blueprint","ps":0.88,"d":1,"m":3,"sw":"#24589c"},{"id":"gameboy","l":"DMG-01","ps":0.4,"d":0,"m":4,"sw":"#306230"},{"id":"mac1bit","l":"1-Bit","ps":0.54,"d":0,"m":0,"sw":"#8e96a3"},{"id":"risograph","l":"Riso","ps":0.78,"d":0,"m":5,"sw":"#e64c40"}];
+const PSKY_MOODS = [{"l":"Paper Noon","c":["#2b63cf","#6ba7ef","#dcebfa","#f6f1e6"]},{"l":"Apricot Mist","c":["#4b7fc9","#f0a66e","#f8d0d6","#f7f3e9"]},{"l":"Dawn Rose","c":["#4e489c","#cf7fa8","#f8d9c8","#fbf4ea"]},{"l":"Cyanotype","c":["#091933","#153a6b","#2b67a8","#0c2242"]},{"l":"Olive LCD","c":["#306230","#5f8b32","#8bac0f","#9bbc0f"]},{"l":"Coral Riso","c":["#224596","#e65a4f","#f4c79a","#f9f1e2"]}];
+const PSKY_FORMS = ["Ring","Fan","Carousel","Cascade"];
+const PSKY_SKY_VS = "\nvarying vec3 vDir;\nvoid main() {\n  vDir = normalize(position);\n  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n}\n";
+const PSKY_SKY_FS = "\nprecision highp float;\nuniform vec3 uTop;\nuniform vec3 uMid;\nuniform vec3 uHor;\nuniform vec3 uPaper;\nuniform int uStyle;\nuniform float uGrain;\nuniform float uTime;\nvarying vec3 vDir;\n\nfloat bayer4(vec2 p) {\n  vec2 c = mod(floor(p), 4.0);\n  int x = int(c.x);\n  int y = int(c.y);\n  int idx = y * 4 + x;\n  if (idx == 0) return 0.0 / 16.0;\n  if (idx == 1) return 8.0 / 16.0;\n  if (idx == 2) return 2.0 / 16.0;\n  if (idx == 3) return 10.0 / 16.0;\n  if (idx == 4) return 12.0 / 16.0;\n  if (idx == 5) return 4.0 / 16.0;\n  if (idx == 6) return 14.0 / 16.0;\n  if (idx == 7) return 6.0 / 16.0;\n  if (idx == 8) return 3.0 / 16.0;\n  if (idx == 9) return 11.0 / 16.0;\n  if (idx == 10) return 1.0 / 16.0;\n  if (idx == 11) return 9.0 / 16.0;\n  if (idx == 12) return 15.0 / 16.0;\n  if (idx == 13) return 7.0 / 16.0;\n  if (idx == 14) return 13.0 / 16.0;\n  return 5.0 / 16.0;\n}\n\nfloat igNoise(vec2 p) {\n  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));\n}\n\nvec3 applyPaperSkyStyle(vec3 col, vec2 px, int styleIdx, float grain, float isSky) {\n  float g = clamp(grain, 0.0, 1.0);\n  float luma = dot(col, vec3(0.299, 0.587, 0.114));\n\n  // 0: Pixel Stack (4x4 Bayer + crisp stepped palette)\n  if (styleIdx == 0) {\n    float b = (bayer4(px * 0.5) - 0.5) * (0.14 + g * 0.18);\n    vec3 q = floor((col + b) * 6.0 + 0.5) / 6.0;\n    return clamp(q, 0.0, 1.0);\n  }\n\n  // 1: Chromatic Stipple Mist (single interleaved-gradient hash, warm paper veil)\n  if (styleIdx == 1) {\n    float n = igNoise(px * 0.92);\n    float n2 = igNoise(px * 0.92 + vec2(19.3, 41.7));\n    vec3 paper = vec3(0.968, 0.949, 0.909);\n    float stippleAmt = mix(0.22, 0.58, isSky) * (0.35 + g * 0.85);\n    float dotMask = smoothstep(0.32, 0.72, n);\n    vec3 misted = mix(col, paper, (1.0 - dotMask) * stippleAmt * 0.55);\n    vec3 chroma = misted + (vec3(n - 0.5, n2 - 0.5, 0.5 - n) * (0.04 + g * 0.06) * mix(0.45, 1.0, isSky));\n    return clamp(chroma, 0.0, 1.0);\n  }\n\n  // 2: Blueprint Cyanotype (Prussian blue + analytic grid lines)\n  if (styleIdx == 2) {\n    vec3 deepBlue = vec3(0.045, 0.125, 0.275);\n    vec3 midBlue = vec3(0.115, 0.305, 0.575);\n    vec3 chalk = vec3(0.84, 0.93, 1.0);\n    float b = (bayer4(px * 0.5) - 0.5) * 0.08 * g;\n    float t = clamp(luma + b, 0.0, 1.0);\n    vec3 bp = mix(deepBlue, midBlue, smoothstep(0.08, 0.65, t));\n    bp = mix(bp, chalk, smoothstep(0.62, 0.94, t));\n    if (isSky > 0.5) {\n      vec2 grid = abs(fract(px / 48.0 - 0.5) - 0.5) * 48.0;\n      float line = 1.0 - smoothstep(0.0, 1.35, min(grid.x, grid.y));\n      bp = mix(bp, chalk, line * (0.14 + g * 0.16));\n    }\n    return clamp(bp, 0.0, 1.0);\n  }\n\n  // 3: Game Boy DMG-01 (4-tone olive LCD + Bayer dither)\n  if (styleIdx == 3) {\n    float b = (bayer4(px * 0.5) - 0.5) * (0.20 + g * 0.18);\n    float lv = floor(clamp(luma + b, 0.0, 0.999) * 4.0);\n    if (lv < 0.5) return vec3(0.059, 0.220, 0.059);\n    if (lv < 1.5) return vec3(0.188, 0.384, 0.188);\n    if (lv < 2.5) return vec3(0.545, 0.675, 0.059);\n    return vec3(0.608, 0.737, 0.059);\n  }\n\n  // 4: 1-Bit Mac Dither (crisp 2-value Bayer ink)\n  if (styleIdx == 4) {\n    float b = bayer4(px * 0.5);\n    float thresh = mix(0.42, 0.56, 1.0 - g);\n    float bit = step(b * 0.86 + (thresh - 0.43), luma);\n    return mix(vec3(0.082, 0.094, 0.122), vec3(0.961, 0.949, 0.914), bit);\n  }\n\n  // 5: Risograph Two-Tone (pure trig dot screen, cobalt + coral on warm cream)\n  vec3 paper = vec3(0.975, 0.945, 0.892);\n  vec3 inkBlue = vec3(0.11, 0.25, 0.56);\n  vec3 inkCoral = vec3(0.90, 0.31, 0.25);\n  float freq = mix(0.45, 0.95, g);\n  float s1 = 0.5 + 0.5 * sin(px.x * freq) * sin(px.y * freq);\n  float s2 = 0.5 + 0.5 * sin((px.x + 1.8) * freq * 0.87 - px.y * freq * 0.5) * sin(px.x * freq * 0.5 + (px.y + 1.8) * freq * 0.87);\n  float warmMask = clamp((col.r - col.b) * 1.3 + 0.32, 0.0, 1.0);\n  float blueAmt = smoothstep(0.15, 0.85, (1.0 - luma) * (1.0 - warmMask * 0.55) + (s1 - 0.5) * 0.34);\n  float coralAmt = smoothstep(0.24, 0.88, warmMask * (0.95 - luma * 0.45) + (s2 - 0.5) * 0.32);\n  vec3 riso = mix(paper, inkBlue, blueAmt * 0.86);\n  riso = mix(riso, inkCoral, coralAmt * 0.78);\n  return clamp(riso, 0.0, 1.0);\n}\n\nvoid main() {\n  vec3 d = normalize(vDir);\n  float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);\n  vec3 col = mix(uPaper, uHor, smoothstep(0.32, 0.50, h));\n  col = mix(col, uMid, smoothstep(0.50, 0.68, h));\n  col = mix(col, uTop, smoothstep(0.68, 0.96, h));\n\n  // Soft lateral chromatic horizon swell (gives Stipple & Riso rich warmth without FBM)\n  float sweep = 0.5 + 0.5 * sin(atan(d.x, d.z) * 2.0 + uTime * 0.06);\n  float band = exp(-abs(d.y - 0.04) * 7.5);\n  col = mix(col, mix(uHor, uMid, sweep), band * 0.28);\n\n  // Subtle solar disc\n  vec3 sunDir = normalize(vec3(-0.32, 0.42, -0.84));\n  float sunAmt = pow(max(dot(d, sunDir), 0.0), 22.0);\n  col += vec3(1.0, 0.96, 0.86) * sunAmt * 0.28;\n\n  vec3 styled = applyPaperSkyStyle(col, gl_FragCoord.xy, uStyle, uGrain, 1.0);\n  gl_FragColor = vec4(styled, 1.0);\n}\n";
+const PSKY_CARD_VS = "\nattribute float aCardIdx;\nattribute float aPhase;\nuniform float uTime;\nuniform float uWave;\nuniform float uFlip;\nvarying vec2 vUv;\nvarying float vCardIdx;\nvarying float vShade;\n\nvoid main() {\n  vUv = uv;\n  vCardIdx = aCardIdx;\n\n  // Smooth card flip around local Y axis (0 = back, 1 = face-up)\n  float flipAngle = (1.0 - clamp(uFlip, 0.0, 1.0)) * 3.14159265;\n  float cf = cos(flipAngle);\n  float sf = sin(flipAngle);\n\n  vec3 p = position;\n  // Lightweight fabric wind flutter in local card space (zero CPU matrix rebuilds)\n  float flutter = sin(uTime * 2.4 + aPhase * 6.2831 + p.y * 1.8) * uWave * 0.28;\n  float bend = cos(uTime * 1.7 + aPhase * 4.7 + p.x * 2.1) * uWave * 0.14;\n  p.z += (flutter + bend) * (0.35 + abs(uv.y - 0.5));\n\n  vec3 flipped = vec3(p.x * cf + p.z * sf, p.y, -p.x * sf + p.z * cf);\n  vec3 nLocal = vec3(normal.x * cf + normal.z * sf, normal.y, -normal.x * sf + normal.z * cf);\n\n  #ifdef USE_INSTANCING\n    vec4 worldPos = modelMatrix * instanceMatrix * vec4(flipped, 1.0);\n    vec3 worldN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * nLocal);\n  #else\n    vec4 worldPos = modelMatrix * vec4(flipped, 1.0);\n    vec3 worldN = normalize(mat3(modelMatrix) * nLocal);\n  #endif\n\n  vec3 lightDir = normalize(vec3(-0.35, 0.78, 0.52));\n  vShade = 0.78 + 0.24 * abs(dot(worldN, lightDir));\n  gl_Position = projectionMatrix * viewMatrix * worldPos;\n}\n";
+const PSKY_CARD_FS = "\nprecision highp float;\nuniform sampler2D uAtlas;\nuniform int uStyle;\nuniform float uGrain;\nvarying vec2 vUv;\nvarying float vCardIdx;\nvarying float vShade;\n\nfloat bayer4(vec2 p) {\n  vec2 c = mod(floor(p), 4.0);\n  int x = int(c.x);\n  int y = int(c.y);\n  int idx = y * 4 + x;\n  if (idx == 0) return 0.0 / 16.0;\n  if (idx == 1) return 8.0 / 16.0;\n  if (idx == 2) return 2.0 / 16.0;\n  if (idx == 3) return 10.0 / 16.0;\n  if (idx == 4) return 12.0 / 16.0;\n  if (idx == 5) return 4.0 / 16.0;\n  if (idx == 6) return 14.0 / 16.0;\n  if (idx == 7) return 6.0 / 16.0;\n  if (idx == 8) return 3.0 / 16.0;\n  if (idx == 9) return 11.0 / 16.0;\n  if (idx == 10) return 1.0 / 16.0;\n  if (idx == 11) return 9.0 / 16.0;\n  if (idx == 12) return 15.0 / 16.0;\n  if (idx == 13) return 7.0 / 16.0;\n  if (idx == 14) return 13.0 / 16.0;\n  return 5.0 / 16.0;\n}\n\nfloat igNoise(vec2 p) {\n  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));\n}\n\nvec3 applyPaperSkyStyle(vec3 col, vec2 px, int styleIdx, float grain, float isSky) {\n  float g = clamp(grain, 0.0, 1.0);\n  float luma = dot(col, vec3(0.299, 0.587, 0.114));\n\n  // 0: Pixel Stack (4x4 Bayer + crisp stepped palette)\n  if (styleIdx == 0) {\n    float b = (bayer4(px * 0.5) - 0.5) * (0.14 + g * 0.18);\n    vec3 q = floor((col + b) * 6.0 + 0.5) / 6.0;\n    return clamp(q, 0.0, 1.0);\n  }\n\n  // 1: Chromatic Stipple Mist (single interleaved-gradient hash, warm paper veil)\n  if (styleIdx == 1) {\n    float n = igNoise(px * 0.92);\n    float n2 = igNoise(px * 0.92 + vec2(19.3, 41.7));\n    vec3 paper = vec3(0.968, 0.949, 0.909);\n    float stippleAmt = mix(0.22, 0.58, isSky) * (0.35 + g * 0.85);\n    float dotMask = smoothstep(0.32, 0.72, n);\n    vec3 misted = mix(col, paper, (1.0 - dotMask) * stippleAmt * 0.55);\n    vec3 chroma = misted + (vec3(n - 0.5, n2 - 0.5, 0.5 - n) * (0.04 + g * 0.06) * mix(0.45, 1.0, isSky));\n    return clamp(chroma, 0.0, 1.0);\n  }\n\n  // 2: Blueprint Cyanotype (Prussian blue + analytic grid lines)\n  if (styleIdx == 2) {\n    vec3 deepBlue = vec3(0.045, 0.125, 0.275);\n    vec3 midBlue = vec3(0.115, 0.305, 0.575);\n    vec3 chalk = vec3(0.84, 0.93, 1.0);\n    float b = (bayer4(px * 0.5) - 0.5) * 0.08 * g;\n    float t = clamp(luma + b, 0.0, 1.0);\n    vec3 bp = mix(deepBlue, midBlue, smoothstep(0.08, 0.65, t));\n    bp = mix(bp, chalk, smoothstep(0.62, 0.94, t));\n    if (isSky > 0.5) {\n      vec2 grid = abs(fract(px / 48.0 - 0.5) - 0.5) * 48.0;\n      float line = 1.0 - smoothstep(0.0, 1.35, min(grid.x, grid.y));\n      bp = mix(bp, chalk, line * (0.14 + g * 0.16));\n    }\n    return clamp(bp, 0.0, 1.0);\n  }\n\n  // 3: Game Boy DMG-01 (4-tone olive LCD + Bayer dither)\n  if (styleIdx == 3) {\n    float b = (bayer4(px * 0.5) - 0.5) * (0.20 + g * 0.18);\n    float lv = floor(clamp(luma + b, 0.0, 0.999) * 4.0);\n    if (lv < 0.5) return vec3(0.059, 0.220, 0.059);\n    if (lv < 1.5) return vec3(0.188, 0.384, 0.188);\n    if (lv < 2.5) return vec3(0.545, 0.675, 0.059);\n    return vec3(0.608, 0.737, 0.059);\n  }\n\n  // 4: 1-Bit Mac Dither (crisp 2-value Bayer ink)\n  if (styleIdx == 4) {\n    float b = bayer4(px * 0.5);\n    float thresh = mix(0.42, 0.56, 1.0 - g);\n    float bit = step(b * 0.86 + (thresh - 0.43), luma);\n    return mix(vec3(0.082, 0.094, 0.122), vec3(0.961, 0.949, 0.914), bit);\n  }\n\n  // 5: Risograph Two-Tone (pure trig dot screen, cobalt + coral on warm cream)\n  vec3 paper = vec3(0.975, 0.945, 0.892);\n  vec3 inkBlue = vec3(0.11, 0.25, 0.56);\n  vec3 inkCoral = vec3(0.90, 0.31, 0.25);\n  float freq = mix(0.45, 0.95, g);\n  float s1 = 0.5 + 0.5 * sin(px.x * freq) * sin(px.y * freq);\n  float s2 = 0.5 + 0.5 * sin((px.x + 1.8) * freq * 0.87 - px.y * freq * 0.5) * sin(px.x * freq * 0.5 + (px.y + 1.8) * freq * 0.87);\n  float warmMask = clamp((col.r - col.b) * 1.3 + 0.32, 0.0, 1.0);\n  float blueAmt = smoothstep(0.15, 0.85, (1.0 - luma) * (1.0 - warmMask * 0.55) + (s1 - 0.5) * 0.34);\n  float coralAmt = smoothstep(0.24, 0.88, warmMask * (0.95 - luma * 0.45) + (s2 - 0.5) * 0.32);\n  vec3 riso = mix(paper, inkBlue, blueAmt * 0.86);\n  riso = mix(riso, inkCoral, coralAmt * 0.78);\n  return clamp(riso, 0.0, 1.0);\n}\n\n\nvoid main() {\n  float idx = gl_FrontFacing ? vCardIdx : 54.0;\n  float col = mod(idx, 8.0);\n  float row = floor(idx / 8.0);\n  vec2 tileUv = vec2(gl_FrontFacing ? vUv.x : (1.0 - vUv.x), vUv.y);\n  // Flip V because Canvas2D y=0 is top while WebGL v=1 is top\n  vec2 atlasUv = vec2(\n    (col + tileUv.x) / 8.0,\n    1.0 - (row + (1.0 - tileUv.y)) / 7.0\n  );\n\n  vec4 tex = texture2D(uAtlas, atlasUv);\n  vec3 lit = tex.rgb * vShade;\n  vec3 styled = applyPaperSkyStyle(lit, gl_FragCoord.xy, uStyle, uGrain, 0.0);\n  gl_FragColor = vec4(styled, 1.0);\n}\n";
+
+let A_psky = null;
+const PSKY = {
+  on: false,
+  st: 1,
+  fm: 0,
+  md: 1,
+  fl: 1,
+  gr: 0.62,
+  wv: 0.38,
+  sd: 1,
+  v: 1,
+  collapsed: false,
+  group: null,
+  skyMesh: null,
+  skyMat: null,
+  cards: null,
+  cardMat: null,
+  atlas: null,
+  curFlip: 1,
+  curPoses: null,
+  goalPoses: null,
+  hiddenObjs: new Set(),
+  lastSend: 0,
+  sendTimer: 0,
+  built: false,
+  uiDirty: true,
+};
+
+function pskyIsHost() {
+  if (!room || !selfId || !OTHERS.size) return true;
+  return hubId() === selfId;
+}
+
+function pskyPacket() {
+  return {
+    on: PSKY.on ? 1 : 0,
+    st: PSKY.st,
+    fm: PSKY.fm,
+    md: PSKY.md,
+    fl: PSKY.fl ? 1 : 0,
+    gr: Math.round(PSKY.gr * 100) / 100,
+    wv: Math.round(PSKY.wv * 100) / 100,
+    sd: PSKY.sd,
+    v: PSKY.v,
+  };
+}
+
+function pskySend(immediate, targetPeer) {
+  if (!A_psky || !pskyIsHost()) return;
+  const sendNow = () => {
+    PSKY.lastSend = performance.now();
+    A_psky.send(pskyPacket(), targetPeer ? { target: targetPeer } : undefined).catch(() => {});
+  };
+  if (immediate || targetPeer) {
+    clearTimeout(PSKY.sendTimer);
+    sendNow();
+    return;
+  }
+  const wait = Math.max(0, 100 - (performance.now() - PSKY.lastSend));
+  if (wait === 0) {
+    sendNow();
+  } else {
+    clearTimeout(PSKY.sendTimer);
+    PSKY.sendTimer = setTimeout(sendNow, wait);
+  }
+}
+
+function pskyPose(slot, total, fm, sd) {
+  const frac = slot / Math.max(1, total);
+  const seedShift = ((sd * 1.6180339) % 1) * TAU;
+  const hRand = Math.sin(slot * 12.9898 + sd * 78.233) * 43758.5453;
+  const jitter = hRand - Math.floor(hRand) - 0.5;
+  if (fm === 1) {
+    const spread = (frac - 0.5) * Math.PI * 1.32, tier = slot % 3, r = 34 + tier * 7.5;
+    return [Math.sin(spread) * r, 3.2 + tier * 3.8 + Math.cos(spread * 1.6) * 2.2, -Math.cos(spread) * r + 8, -0.14 - tier * 0.05, -spread, -spread * 0.08, 1.08];
+  }
+  if (fm === 2) {
+    const tier = slot % 2, idxT = Math.floor(slot / 2), cnt = Math.ceil(total / 2);
+    const a = (idxT / cnt) * TAU + tier * 0.12 + seedShift * 0.15, r = tier === 0 ? 31 : 42;
+    return [Math.sin(a) * r, tier === 0 ? 4.4 : 11.2, -Math.cos(a) * r, -0.06, -a, 0, tier === 0 ? 1.0 : 1.15];
+  }
+  if (fm === 3) {
+    const col = slot % 9, row = Math.floor(slot / 9);
+    return [(col - 4) * 9.5 + (row % 2 ? 4.2 : 0) + jitter * 1.8, 2.6 + row * 2.4 + Math.sin(col * 0.7 + seedShift) * 1.6, -22 - row * 9.5, -0.22, (col - 4) * -0.06, jitter * 0.08, 1.05];
+  }
+  const a = frac * TAU + seedShift * 0.25, waveRing = Math.sin(a * 3 + seedShift) * 3.2, r = 36 + (slot % 3) * 3.5;
+  return [Math.sin(a) * r, 4.2 + (slot % 3) * 2.6 + waveRing * 0.45, -Math.cos(a) * r, -0.1, -a, jitter * 0.06, 1.04];
+}
+
+function pskyBuildAtlas() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 1024;
+  const x = c.getContext('2d');
+  const cw = 1024 / 8, ch = 1024 / 7;
+  x.fillStyle = '#f8f4ea'; x.fillRect(0, 0, 1024, 1024);
+  const suits = [['♠', '#182032', '#2c5bc4'], ['♥', '#cf342e', '#f07167'], ['♦', '#d85c28', '#f4b342'], ['♣', '#1a6b48', '#4cb584']];
+  const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  for (let i = 0; i < 55; i++) {
+    const col = i % 8, row = Math.floor(i / 8);
+    const x0 = col * cw + 5, y0 = row * ch + 5, w = cw - 10, h = ch - 10;
+    x.save();
+    x.fillStyle = i === 54 ? '#1e3564' : '#fbf8f0';
+    x.strokeStyle = i === 54 ? '#f2cf78' : '#242936';
+    x.lineWidth = 2.5;
+    x.beginPath();
+    if (x.roundRect) x.roundRect(x0, y0, w, h, 10); else x.rect(x0, y0, w, h);
+    x.fill(); x.stroke();
+    if (i < 52) {
+      const s = suits[Math.floor(i / 13)], r = ranks[i % 13];
+      x.fillStyle = s[2]; x.globalAlpha = 0.15; x.fillRect(x0 + 10, y0 + h * 0.34, w - 20, h * 0.32); x.globalAlpha = 1;
+      x.fillStyle = s[1]; x.font = '700 22px system-ui,sans-serif'; x.textAlign = 'left'; x.textBaseline = 'top';
+      x.fillText(r, x0 + 11, y0 + 9); x.font = '700 18px system-ui,sans-serif'; x.fillText(s[0], x0 + 11, y0 + 32);
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 44px system-ui,sans-serif';
+      x.fillText(s[0], x0 + w * 0.5, y0 + h * 0.52);
+      x.font = '700 16px system-ui,sans-serif'; x.textAlign = 'right'; x.textBaseline = 'bottom';
+      x.fillText(r, x0 + w - 11, y0 + h - 9);
+    } else if (i < 54) {
+      const sun = i === 52, cx = x0 + w * 0.5, cy = y0 + h * 0.46;
+      x.fillStyle = sun ? '#e94f37' : '#2659b8'; x.beginPath(); x.arc(cx, cy, 26, 0, TAU); x.fill();
+      x.fillStyle = sun ? '#f5c249' : '#65c4a6'; x.beginPath(); x.arc(cx, cy, 13, 0, TAU); x.fill();
+      x.fillStyle = '#182032'; x.font = '700 14px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(sun ? 'SOL' : 'SKY', cx, y0 + h - 18);
+    } else {
+      const cx = x0 + w * 0.5, cy = y0 + h * 0.5;
+      x.strokeStyle = 'rgba(245,224,170,.48)'; x.lineWidth = 1.5; x.strokeRect(x0 + 10, y0 + 10, w - 20, h - 20);
+      for (let d = 14; d <= 42; d += 14) {
+        x.beginPath(); x.moveTo(cx, cy - d * 1.2); x.lineTo(cx + d * 0.82, cy); x.lineTo(cx, cy + d * 1.2); x.lineTo(cx - d * 0.82, cy); x.closePath(); x.stroke();
+      }
+      x.fillStyle = '#f2cf78'; x.beginPath(); x.arc(cx, cy, 5, 0, TAU); x.fill();
+    }
+    x.restore();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  return tex;
+}
+
+const _psDummy = new THREE.Object3D();
+function pskyEnsureBuilt() {
+  if (PSKY.built) return;
+  PSKY.built = true;
+  PSKY.group = new THREE.Group();
+  PSKY.group.visible = false;
+  PSKY.atlas = pskyBuildAtlas();
+
+  const M = PSKY_MOODS[PSKY.md] || PSKY_MOODS[0];
+  PSKY.skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    uniforms: {
+      uTop: { value: new THREE.Color(M.c[0]) },
+      uMid: { value: new THREE.Color(M.c[1]) },
+      uHor: { value: new THREE.Color(M.c[2]) },
+      uPaper: { value: new THREE.Color(M.c[3]) },
+      uStyle: { value: PSKY.st },
+      uGrain: { value: PSKY.gr },
+      uTime: { value: 0 },
+    },
+    vertexShader: PSKY_SKY_VS,
+    fragmentShader: PSKY_SKY_FS,
+  });
+  PSKY.skyMesh = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 18), PSKY.skyMat);
+  PSKY.skyMesh.renderOrder = -2;
+  PSKY.group.add(PSKY.skyMesh);
+
+  const cardGeo = new THREE.PlaneGeometry(3.5, 4.9, 1, 4);
+  const idxArr = new Float32Array(54);
+  const phArr = new Float32Array(54);
+  for (let i = 0; i < 54; i++) {
+    idxArr[i] = i;
+    phArr[i] = (i * 0.6180339) % 1;
+  }
+  cardGeo.setAttribute('aCardIdx', new THREE.InstancedBufferAttribute(idxArr, 1));
+  cardGeo.setAttribute('aPhase', new THREE.InstancedBufferAttribute(phArr, 1));
+
+  PSKY.cardMat = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    uniforms: {
+      uAtlas: { value: PSKY.atlas },
+      uStyle: { value: PSKY.st },
+      uGrain: { value: PSKY.gr },
+      uTime: { value: 0 },
+      uWave: { value: PSKY.wv },
+      uFlip: { value: PSKY.curFlip },
+    },
+    vertexShader: PSKY_CARD_VS,
+    fragmentShader: PSKY_CARD_FS,
+  });
+  PSKY.cards = new THREE.InstancedMesh(cardGeo, PSKY.cardMat, 54);
+  PSKY.cards.frustumCulled = false;
+  PSKY.group.add(PSKY.cards);
+  scene.add(PSKY.group);
+
+  PSKY.curPoses = [];
+  PSKY.goalPoses = [];
+  for (let i = 0; i < 54; i++) {
+    const p = pskyPose(i, 54, PSKY.fm, PSKY.sd);
+    PSKY.curPoses.push(p.slice());
+    PSKY.goalPoses.push(p.slice());
+  }
+  pskyApplyMatrices(1);
+}
+
+function pskyRefreshGoals() {
+  if (!PSKY.built) return;
+  const order = [];
+  for (let i = 0; i < 54; i++) order.push(i);
+  // Deterministic Fisher-Yates shuffle from dealSeed
+  let s = (PSKY.sd * 9301 + 49297) % 233280;
+  for (let i = order.length - 1; i > 0; i--) {
+    s = (s * 9301 + 49297) % 233280;
+    const j = Math.floor((s / 233280) * (i + 1));
+    const t = order[i]; order[i] = order[j]; order[j] = t;
+  }
+  const idxAttr = PSKY.cards.geometry.getAttribute('aCardIdx');
+  for (let i = 0; i < 54; i++) {
+    idxAttr.array[i] = order[i];
+    PSKY.goalPoses[i] = pskyPose(i, 54, PSKY.fm, PSKY.sd);
+  }
+  idxAttr.needsUpdate = true;
+}
+
+function pskyApplyMatrices(alpha) {
+  if (!PSKY.cards || !PSKY.curPoses) return;
+  let moved = false;
+  for (let i = 0; i < 54; i++) {
+    const c = PSKY.curPoses[i], g = PSKY.goalPoses[i];
+    for (let k = 0; k < 7; k++) {
+      const d = g[k] - c[k];
+      if (Math.abs(d) > 0.001) { c[k] += d * alpha; moved = true; } else { c[k] = g[k]; }
+    }
+    _psDummy.position.set(c[0], c[1], c[2]);
+    _psDummy.rotation.set(c[3], c[4], c[5]);
+    _psDummy.scale.setScalar(c[6]);
+    _psDummy.updateMatrix();
+    PSKY.cards.setMatrixAt(i, _psDummy.matrix);
+  }
+  if (moved || alpha >= 1) PSKY.cards.instanceMatrix.needsUpdate = true;
+}
+
+function pskyApplyPixelRatio() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (PSKY.on) {
+    const S = PSKY_STYLES[PSKY.st] || PSKY_STYLES[0];
+    renderer.setPixelRatio(Math.max(0.35, dpr * S.ps));
+  } else {
+    renderer.setPixelRatio(dpr * 0.8);
+  }
+}
+
+function pskyRestoreWorld() {
+  if (PSKY.group) PSKY.group.visible = false;
+  for (const o of PSKY.hiddenObjs) o.visible = true;
+  PSKY.hiddenObjs.clear();
+  pskyApplyPixelRatio();
+  pskyRenderUI();
+}
+
+function pskyApplyView() {
+  pskyEnsureBuilt();
+  PSKY.group.visible = true;
+  if (scene.background === LOBBG) scene.background = null;
+  KEEP.clear();
+  KEEP.add(PSKY.group);
+  for (const A of [me, ...OTHERS.values()]) {
+    for (const o of [A.sp, A.halo, A.label, A.bubble, A.ring]) if (o) KEEP.add(o);
+  }
+  for (const o of scene.children) {
+    if (!KEEP.has(o) && !o.isCamera && !o.isLight) {
+      if (o.visible) PSKY.hiddenObjs.add(o);
+      o.visible = false;
+    }
+  }
+}
+
+function pskySetState(patch, fromNet) {
+  const wasOn = PSKY.on;
+  const prevFm = PSKY.fm, prevSd = PSKY.sd, prevSt = PSKY.st;
+  if ('on' in patch) PSKY.on = !!patch.on;
+  if ('st' in patch) PSKY.st = clamp(Math.round(patch.st), 0, PSKY_STYLES.length - 1);
+  if ('fm' in patch) PSKY.fm = clamp(Math.round(patch.fm), 0, PSKY_FORMS.length - 1);
+  if ('md' in patch) PSKY.md = clamp(Math.round(patch.md), 0, PSKY_MOODS.length - 1);
+  if ('fl' in patch) PSKY.fl = patch.fl ? 1 : 0;
+  if ('gr' in patch) PSKY.gr = clamp(+patch.gr || 0, 0, 1);
+  if ('wv' in patch) PSKY.wv = clamp(+patch.wv || 0, 0, 1);
+  if ('sd' in patch) PSKY.sd = clamp(Math.round(patch.sd), 0, 999);
+  if (!fromNet) PSKY.v += 1;
+
+  if (PSKY.on) {
+    pskyEnsureBuilt();
+    if (prevFm !== PSKY.fm || prevSd !== PSKY.sd) pskyRefreshGoals();
+    if (!wasOn || prevSt !== PSKY.st) pskyApplyPixelRatio();
+    const M = PSKY_MOODS[PSKY.md] || PSKY_MOODS[0];
+    PSKY.skyMat.uniforms.uTop.value.set(M.c[0]);
+    PSKY.skyMat.uniforms.uMid.value.set(M.c[1]);
+    PSKY.skyMat.uniforms.uHor.value.set(M.c[2]);
+    PSKY.skyMat.uniforms.uPaper.value.set(M.c[3]);
+    PSKY.skyMat.uniforms.uStyle.value = PSKY.st;
+    PSKY.skyMat.uniforms.uGrain.value = PSKY.gr;
+    PSKY.cardMat.uniforms.uStyle.value = PSKY.st;
+    PSKY.cardMat.uniforms.uGrain.value = PSKY.gr;
+    PSKY.cardMat.uniforms.uWave.value = PSKY.wv;
+    if (!wasOn) {
+      closeCard();
+      tip('Paper Sky Card Lobby · ' + PSKY_STYLES[PSKY.st].l, 2600);
+    }
+  } else if (wasOn) {
+    pskyRestoreWorld();
+    tip('Returned to ONAROOM world', 2000);
+  }
+  PSKY.uiDirty = true;
+  pskyRenderUI();
+  const btn = $('psky-hud-btn');
+  if (btn) btn.classList.toggle('live', PSKY.on);
+}
+
+function pskyRecv(d, peerId) {
+  if (!d || typeof d !== 'object') return;
+  // Enforce Host / Hub-only authority when hub is known
+  const currentHub = hubId();
+  if (currentHub && currentHub !== selfId && peerId !== currentHub) return;
+  const v = Number.isFinite(d.v) ? d.v : 0;
+  if (v < PSKY.v && PSKY.on === !!d.on) return;
+  PSKY.v = Math.max(PSKY.v, v);
+  pskySetState(d, true);
+}
+
+function pskyToggleHost() {
+  if (!CFG.p) return;
+  if (!pskyIsHost()) {
+    tip('Only the room host can toggle Paper Sky Lobby', 2600);
+    return;
+  }
+  pskySetState({ on: !PSKY.on }, false);
+  pskySend(true);
+}
+
+function pskyFrame(dt) {
+  if (!PSKY.on || !PSKY.built) return;
+  PSKY.skyMesh.position.copy(camera.position);
+  PSKY.skyMat.uniforms.uTime.value = time;
+  PSKY.cardMat.uniforms.uTime.value = time;
+  PSKY.curFlip = lerp(PSKY.curFlip, PSKY.fl ? 1 : 0, 1 - Math.exp(-dt * 7));
+  PSKY.cardMat.uniforms.uFlip.value = PSKY.curFlip;
+  pskyApplyMatrices(1 - Math.exp(-dt * 6.5));
+  if (PSKY.uiDirty) pskyRenderUI();
+}
+
+function pskyRenderUI() {
+  const bar = $('psky-bar'), guest = $('psky-guest');
+  if (!bar || !guest) return;
+  const host = pskyIsHost();
+  const hudBtn = $('psky-hud-btn');
+  if (hudBtn) hudBtn.hidden = !host;
+  if (!started || !PSKY.on) {
+    bar.hidden = true;
+    guest.hidden = true;
+    PSKY.uiDirty = false;
+    return;
+  }
+  const S = PSKY_STYLES[PSKY.st] || PSKY_STYLES[0];
+  if (!host) {
+    bar.hidden = true;
+    guest.hidden = false;
+    guest.className = 'ui' + (S.d ? ' dark' : '');
+    guest.textContent = 'Paper Sky Lobby · ' + S.l + ' · Host Controlled';
+    PSKY.uiDirty = false;
+    return;
+  }
+  guest.hidden = true;
+  bar.hidden = false;
+  bar.className = 'ui' + (S.d ? ' dark' : '') + (PSKY.collapsed ? ' collapsed' : '');
+  const bytes = JSON.stringify(pskyPacket()).length;
+  bar.innerHTML =
+    '<div class="ps-head">' +
+      '<div class="ps-title"><span>Paper Sky Card Lobby</span><span class="ps-meta">' + S.l + ' · ' + bytes + ' B sync · 2 draws</span></div>' +
+      '<div class="ps-acts">' +
+        '<button type="button" class="ps-btn" data-ps="collapse">' + (PSKY.collapsed ? 'Show Deck Bar' : 'Hide Bar') + '</button>' +
+        '<button type="button" class="ps-btn" data-ps="exit">Exit Lobby</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="ps-body">' +
+      '<div class="ps-row">' +
+        PSKY_STYLES.map((st, i) => '<button type="button" class="ps-btn' + (PSKY.st === i ? ' on' : '') + '" data-ps-st="' + i + '"><span class="ps-sw" style="background:' + st.sw + '"></span>' + st.l + '</button>').join('') +
+      '</div>' +
+      '<div class="ps-row">' +
+        PSKY_FORMS.map((fm, i) => '<button type="button" class="ps-btn' + (PSKY.fm === i ? ' on' : '') + '" data-ps-fm="' + i + '">' + fm + '</button>').join('') +
+        '<button type="button" class="ps-btn' + (PSKY.fl ? ' on' : '') + '" data-ps="flip">' + (PSKY.fl ? 'Faces Up' : 'Backs Up') + '</button>' +
+        '<button type="button" class="ps-btn" data-ps="deal">Deal</button>' +
+        PSKY_MOODS.map((md, i) => '<button type="button" class="ps-btn' + (PSKY.md === i ? ' on' : '') + '" data-ps-md="' + i + '" title="' + md.l + '"><span class="ps-sw" style="background:' + md.c[1] + ';margin-right:0"></span></button>').join('') +
+      '</div>' +
+      '<div class="ps-sliders">' +
+        '<div class="ps-sl"><label>Dither / Grain</label><input type="range" min="0" max="1" step="0.02" value="' + PSKY.gr + '" data-ps-sl="gr"><b>' + Math.round(PSKY.gr * 100) + '%</b></div>' +
+        '<div class="ps-sl"><label>Fabric Wave</label><input type="range" min="0" max="1" step="0.02" value="' + PSKY.wv + '" data-ps-sl="wv"><b>' + Math.round(PSKY.wv * 100) + '%</b></div>' +
+      '</div>' +
+    '</div>';
+  PSKY.uiDirty = false;
+}
+
+(function pskyBindBar() {
+  const bar = $('psky-bar');
+  if (!bar) return;
+  bar.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn || !pskyIsHost()) return;
+    e.stopPropagation();
+    if (btn.dataset.ps === 'collapse') { PSKY.collapsed = !PSKY.collapsed; pskyRenderUI(); return; }
+    if (btn.dataset.ps === 'exit') { pskySetState({ on: false }, false); pskySend(true); return; }
+    if (btn.dataset.ps === 'flip') { pskySetState({ fl: PSKY.fl ? 0 : 1 }, false); pskySend(true); return; }
+    if (btn.dataset.ps === 'deal') { pskySetState({ sd: (PSKY.sd + 1) % 999 }, false); pskySend(true); return; }
+    if (btn.dataset.psSt != null) {
+      const i = +btn.dataset.psSt, S = PSKY_STYLES[i];
+      pskySetState({ st: i, md: S && S.m >= 0 ? S.m : PSKY.md }, false);
+      pskySend(true);
+      return;
+    }
+    if (btn.dataset.psFm != null) { pskySetState({ fm: +btn.dataset.psFm }, false); pskySend(true); return; }
+    if (btn.dataset.psMd != null) { pskySetState({ md: +btn.dataset.psMd }, false); pskySend(true); return; }
+  });
+  bar.addEventListener('input', e => {
+    const el = e.target;
+    if (!el || !el.dataset.psSl || !pskyIsHost()) return;
+    const k = el.dataset.psSl, v = parseFloat(el.value);
+    PSKY[k] = v;
+    if (PSKY.built) {
+      if (k === 'gr') { PSKY.skyMat.uniforms.uGrain.value = v; PSKY.cardMat.uniforms.uGrain.value = v; }
+      if (k === 'wv') { PSKY.cardMat.uniforms.uWave.value = v; }
+    }
+    const b = el.nextElementSibling;
+    if (b) b.textContent = Math.round(v * 100) + '%';
+    pskySend(false);
+  });
+  bar.addEventListener('change', e => {
+    const el = e.target;
+    if (!el || !el.dataset.psSl || !pskyIsHost()) return;
+    PSKY.v += 1;
+    pskySend(true);
+  });
+})();
+/* === END ONAROOM PAPER SKY CARD LOBBY === */
+
 requestAnimationFrame(frame);
 seatsUI(); applyTheme(); landBuild(); setColor(me, myCol); connect();
 try { if (sessionStorage.getItem('onaroom.host')) { sessionStorage.removeItem('onaroom.host'); L3.mode = 'create'; $('lt1').classList.add('dim'); spread(); }
