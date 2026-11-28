@@ -9,7 +9,7 @@ A mirror sky where up to **4 orbs** fly, talk, type, share screens and use windo
 Live: **https://samtreetv.github.io/ONAROOM/**
 
 ## In the room
-- **Landing:** 24 orbs float between "enter lobby" and "create your own room". Touch them and yours comes to the middle with the rest orbiting; ◀ ▶ or tap to choose, Aa for your name's colour, type your name, press enter. *Float in*: your orb breaks into its own glowing dots, which gather into your orb in the world and settle in a soft flash.
+- **Landing:** 12 orbs float between "enter lobby" and "create your own room". Touch them and yours comes to the middle with the rest orbiting; ◀ ▶ or tap to choose, Aa for your name's colour, type your name, press enter. *Float in*: your orb breaks into its own glowing dots, which gather into your orb in the world and settle in a soft flash.
 - **Make a new room:** works like hosting a lobby. ✚ default · 🎲 random · 📐 architect. Architect sets the shape (circle, rounded square, oval, rounded rectangle), the number of windows (3–12) and a theme (blue42, dusk, night, peach, mint, mono). These choices are stored in the link, e.g. `#drift-u0pr-433`, so everyone who opens it gets the same room.
 - **The world:** a mirror floor. The centre glows softly in the room's shape. Past the windows the floor curves into a waterfall. Fall over the edge and you drop back in over the centre. Fly up through the clouds into space, where the menu forms; you skydive back down when it closes. Flick down on a phone (or press S twice) to hop backwards.
 - **Menu:** press ✚ or I. It's a solar system: 🎙 mic · 🎥 camera · 📺 screen · 👥 people · 🪟 windows · 🔊 volume (drag a person closer to make them louder) · 👁 spectate · ⚙ settings · 🕹 controls.
@@ -34,6 +34,7 @@ Live: **https://samtreetv.github.io/ONAROOM/**
 - Pixelify Sans and Noto Emoji: SIL Open Font License.
 
 ## Versions
+- **v24:** 12 orbs instead of 24, the ones Sam kept, in his order.
 - **v23:** the landing is always the same blue; the room's colours are a surprise when you float in.
 - **v22:** the lobby is back to a room you float into, with a random shape, windows and theme that everyone shares and that changes each day; closer-is-louder works there again.
 - **v21:** float-in back to the soft flash (no lens warp), the dots start from the orb you picked and no longer leave trails; making a room: the orb picker steps aside and architect shows the real room, even from the lobby; the orb ring tilts more so orbs are easier to tap.
