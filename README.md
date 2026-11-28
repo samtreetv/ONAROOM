@@ -34,6 +34,7 @@ Live: **https://samtreetv.github.io/ONAROOM/**
 - Pixelify Sans and Noto Emoji: SIL Open Font License.
 
 ## Versions
+- **v23:** the landing is always the same blue; the room's colours are a surprise when you float in.
 - **v22:** the lobby is back to a room you float into, with a random shape, windows and theme that everyone shares and that changes each day; closer-is-louder works there again.
 - **v21:** float-in back to the soft flash (no lens warp), the dots start from the orb you picked and no longer leave trails; making a room: the orb picker steps aside and architect shows the real room, even from the lobby; the orb ring tilts more so orbs are easier to tap.
 - **v19:** choosing your orb: it sits in the middle while the other 23 orbit around it; ◀ ▶ under them step through. Aa gives your name a new colour (it shows over your orb for everyone). Yellow game text across the whole UI. Float-in: your orb and the view hold still while the dots gather to that exact spot, then a soft flash dissolves into your orb and your name fades in above it.
