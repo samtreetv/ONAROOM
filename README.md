@@ -9,7 +9,7 @@ A mirror sky where up to **4 orbs** fly, talk, type, share screens and use windo
 Live: **https://samtreetv.github.io/ONAROOM/**
 
 ## In the room
-- **Landing:** 12 orbs float between "enter lobby" and "create your own room". Touch them and yours comes to the middle with the rest orbiting; ◀ ▶ or tap to choose, Aa for your name's colour, type your name, press enter. *Float in*: your orb breaks into its own glowing dots, which gather into your orb in the world and settle in a soft flash.
+- **Make your orb:** 🎨 colour → 🎥 style → Aa name → ✚ float in. The step orbs ride an orbit around your orb, like the ring on the Apollo 8 patch: behind it at the top, in front at the bottom where it widens into a banner with the step names. Styles: 🔮 Orb · 🎨 Tint · ☁ Mist · 🌈 Name · ✚ Plus · ✍ Hatch, and 🌐 face puts your face on the ball. Your cam and mic are only asked for on the style step and stay on your device until you float in. *Float in*: your orb breaks into its own glowing dots, which gather into your orb in the world and settle in a soft flash. ✨ new room is the other door.
 - **Make a new room:** works like hosting a lobby. ✚ default · 🎲 random · 📐 architect. Architect sets the shape (circle, rounded square, oval, rounded rectangle), the number of windows (3–12) and a theme (blue42, dusk, night, peach, mint, mono). These choices are stored in the link, e.g. `#drift-u0pr-433`, so everyone who opens it gets the same room.
 - **The world:** a mirror floor. The centre glows softly in the room's shape. Past the windows the floor curves into a waterfall. Fall over the edge and you drop back in over the centre. Fly up through the clouds into space, where the menu forms; you skydive back down when it closes. Flick down on a phone (or press S twice) to hop backwards.
 - **Menu:** press ✚ or I. It's a solar system: 🎙 mic · 🎥 camera · 📺 screen · 👥 people · 🪟 windows · 🔊 volume (drag a person closer to make them louder) · 👁 spectate · ⚙ settings · 🕹 controls.
@@ -17,6 +17,8 @@ Live: **https://samtreetv.github.io/ONAROOM/**
 - **Tiles:** cameras and screens open as tiles you can drag, resize, set to 4:3 / 1:1 / 3:4, or shrink to a dot.
 - **Birds:** swallows, doves, cardinals, the occasional blue jay, and every few minutes a murmuration.
 - **Sky orb** (top left): choose from 9 skies; a history shows who added which colour.
+- **Faces in orbs:** with 🎥 on, your face lives in your orb, in your style, for everyone. **Breath**, a soft light, swells around an orb when its person talks.
+- **The horizon (host):** 🌅 on a window wraps its picture 3 or 4 times around the whole sky, each copy melting into the next. 🌅 at the top right writes a title, runs a stopwatch or a timer in the sky the same way. The host is whoever made the room (on that device); in the lobby, the best-connected person.
 
 ## Host it yourself
 1. Upload `index.html` to a repo.
@@ -34,6 +36,7 @@ Live: **https://samtreetv.github.io/ONAROOM/**
 - Pixelify Sans and Noto Emoji: SIL Open Font License.
 
 ## Versions
+- **v27:** make your orb (colour, style, name, float in) on an Apollo-style orbit; cam-in-orb styles and Breath in the room; the host can dock a window to the horizon, or put a title, stopwatch or timer in the sky. v26 stays at `v26.html`.
 - **v26:** the paper sky cards are emoticons (XD, XP, :D, ^_^, <3 and more), one per card, in yellow game letters.
 - **v25:** making a room: 🃏 in architect turns the paper sky (ORO25) on or off for that room. It's saved in the link (a `p` at the end). In those rooms the host can turn the paper sky and its deck on with 🃏 or P. Other rooms are unchanged. Your orb's engine starts at 50% volume.
 - **v24:** 12 orbs instead of 24, the ones Sam kept, in his order.
