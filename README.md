@@ -36,7 +36,7 @@ Live: **https://samtreetv.github.io/ONAROOM/**
 - Pixelify Sans and Noto Emoji: SIL Open Font License.
 
 ## Versions
-- **v27:** make your orb (colour, style, name, float in) on an Apollo-style orbit; cam-in-orb styles and Breath in the room; the host can dock a window to the horizon, or put a title, stopwatch or timer in the sky. v26 stays at `v26.html`.
+- **v27:** make your orb (colour, style, name, float in) on an Apollo-style orbit; cam-in-orb styles and Breath in the room; the host can dock a window to the horizon, or put a title, stopwatch or timer in the sky. 👥 at the top right (or F) pops everyone's cams up as tiles you place yourself. v26 stays at `v26.html`.
 - **v26:** the paper sky cards are emoticons (XD, XP, :D, ^_^, <3 and more), one per card, in yellow game letters.
 - **v25:** making a room: 🃏 in architect turns the paper sky (ORO25) on or off for that room. It's saved in the link (a `p` at the end). In those rooms the host can turn the paper sky and its deck on with 🃏 or P. Other rooms are unchanged. Your orb's engine starts at 50% volume.
 - **v24:** 12 orbs instead of 24, the ones Sam kept, in his order.

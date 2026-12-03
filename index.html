@@ -321,6 +321,7 @@ button,input{outline:none}
 #hzp .hzclock{color:#ffff00;font-size:24px}
 #hzp .hzcap{font-size:13px;color:#fff;opacity:.85}
 #hzp .ob.on svg{border-radius:50%;box-shadow:0 0 0 3px #ffff00cc,0 0 18px 3px #ffff0077}
+#hud .ob.on svg{border-radius:50%;box-shadow:0 0 0 3px #ffff00cc,0 0 18px 3px #ffff0077}
 </style>
 </head>
 <body class="pixel">
@@ -1371,7 +1372,9 @@ function toggleFeeds(force) {
     if (FEEDS) { if (A.cam) wantCam(A, true); if (A.scr && A.stream && A.stream.scr) openTile({ key: A.id + ':scr', title: nameOf(A) + "'s screen", stream: A.stream.scr, A, fit: true, ratio: 3 }); }
     else { closeTile(A.id + ':cam'); closeTile(A.id + ':scr'); }
   }
-  const live = [...OTHERS.values()].filter(A => A.have && (A.cam || A.scr)).length;
+  if (FEEDS && camStream) openTile({ key: 'self:cam', title: 'you', stream: camStream, self: true });   // v27: yours too, so everyone's are together
+  else if (!FEEDS && CAMSTYLES[MYCAM.mode][4]) closeTile('self:cam');
+  const live = [...OTHERS.values()].filter(A => A.have && (A.cam || A.scr)).length + (camStream ? 1 : 0);
   tip(FEEDS ? (live ? 'showing everyone\'s cams and screens · drag, resize, ➖ to shrink' : 'nobody has a camera or screen on yet · they\'ll show up here') : 'feeds hidden', 3200);
   hudState(); solRefresh();
 }
@@ -1951,7 +1954,7 @@ function solNodes(id) {
     ...(CFG.p ? [{ p: 'saturn', m: '🃏', w: PSKY.on ? 'exit paper sky' : 'paper sky', act: () => { closeSolar(); pskyToggleHost(); }, live: () => PSKY.on }] : []),
     { p: 'moon', m: '🔗', w: 'copy invite', act: () => copyInvite() },
     { p: 'moon', m: '✨', w: 'make a new room', act: () => freshRoom() }] };
-  if (id === 'keys') return { center: ['neptune', '🕹', 'back'], items: [['🕹', 'forward · W ↑'], ['↔', 'turn · A D'], ['⏫', 'up · Space'], ['⏬', 'down · Shift'], ['⚡', 'boost · Q'], ['🎙', 'mic · M'], ['📢', 'hold to talk · T'], ['💬', 'words overhead · Enter'], ['🪐', 'this menu · I'], ['👆', 'double-tap a window or orb']].map(([m, w]) => ({ p: 'neptune', m, w, act: () => {} })) };
+  if (id === 'keys') return { center: ['neptune', '🕹', 'back'], items: [['🕹', 'forward · W ↑'], ['↔', 'turn · A D'], ['⏫', 'up · Space'], ['⏬', 'down · Shift'], ['⚡', 'boost · Q'], ['🎙', 'mic · M'], ['🎥', 'camera · C'], ['👥', 'everyone\'s cams · F'], ['📢', 'hold to talk · T'], ['💬', 'words overhead · Enter'], ['🪐', 'this menu · I'], ['👆', 'double-tap a window or orb']].map(([m, w]) => ({ p: 'neptune', m, w, act: () => {} })) };
   return solNodes('root');
 }
 /* ---------- the volume page: one slider per sound. Tap a sound's orb to mute it; drag along its line to set it ---------- */
@@ -2172,10 +2175,10 @@ function hudBuild() {
   const mic = orbBtn('sun', 40, '🎙', 'Microphone (M)', toggleMic); mic.id = 'mic'; h.appendChild(mic);
   const talk = orbBtn('moon', 40, '💬', 'Words overhead (Enter)', openChat); talk.id = 'talk'; h.appendChild(talk);
   const clr = orbBtn('moon', 34, '🧹', 'Clear your words (X)', () => setOverhead('')); clr.id = 'clr'; clr.hidden = !me.msg; h.appendChild(clr);
-  const psb = orbBtn('saturn', 38, '🃏', 'Paper Sky Card Lobby (P · Host)', pskyToggleHost); psb.id = 'psky-hud-btn'; psb.hidden = !pskyIsHost(); if (CFG.p) h.appendChild(psb); { const hzb = orbBtn('uranus', 38, '🌅', 'The sky: a title, stopwatch or timer (host)', () => hzPanel()); hzb.id = 'hz-hud-btn'; hzb.hidden = true; h.appendChild(hzb); } const mo = orbBtn(myCol, 48, '+', 'Menu (I)', () => toggleSolar()); mo.id = 'menuorb'; mo.insertAdjacentHTML('beforeend', '<span class="n" hidden></span>'); h.appendChild(mo);
+  const psb = orbBtn('saturn', 38, '🃏', 'Paper Sky Card Lobby (P · Host)', pskyToggleHost); psb.id = 'psky-hud-btn'; psb.hidden = !pskyIsHost(); if (CFG.p) h.appendChild(psb); { const fb = orbBtn('moon', 38, '👥', 'Everyone\'s cams as tiles you place yourself (F)', () => toggleFeeds()); fb.id = 'feeds-hud-btn'; fb.classList.toggle('on', FEEDS); h.appendChild(fb); } { const hzb = orbBtn('uranus', 38, '🌅', 'The sky: a title, stopwatch or timer (host)', () => hzPanel()); hzb.id = 'hz-hud-btn'; hzb.hidden = true; h.appendChild(hzb); } const mo = orbBtn(myCol, 48, '+', 'Menu (I)', () => toggleSolar()); mo.id = 'menuorb'; mo.insertAdjacentHTML('beforeend', '<span class="n" hidden></span>'); h.appendChild(mo);
   applyMic(); camBadge();
 }
-function hudState() { const m = $('menuorb'); if (!m) return; m.classList.toggle('live', !!(camStream || scrStream)); }
+function hudState() { const fb = $('feeds-hud-btn'); if (fb) fb.classList.toggle('on', FEEDS); const m = $('menuorb'); if (!m) return; m.classList.toggle('live', !!(camStream || scrStream)); }
 $('skyorb').addEventListener('click', e => { e.stopPropagation(); startAudio(); sfx('tick'); skyFan(); });
 async function copyInvite() {
   const url = location.origin + location.pathname + (CODE === 'lobby' ? '' : '#' + CODE); let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {}
@@ -2223,6 +2226,7 @@ addEventListener('keydown', e => {
   if (k === 'b') { openSolar('windows'); return; }
   if (k === 'm') { toggleMic(); return; }
   if (k === 'c') { toggleCam(); return; }
+  if (k === 'f') { toggleFeeds(); return; }   // v27: everyone's cams as tiles
   if (k === 'v') { toggleView(); return; }
   if (k === 'p' && CFG.p) { pskyToggleHost(); return; }
   if (k === 'n') { freshRoom(); return; }
