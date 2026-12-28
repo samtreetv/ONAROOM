@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ONAROOM v29</title>
+<title>ONAROOM</title>
 <meta name="claude:search" content="ONAROOM is a shared sky world where up to four glowing orbs fly over a mirror floor around a ring of windows, talk by voice and put words, timers or windows into the horizon. This is the v29 test build with steadier graphics and BLUE42-style caption letters.">
 <style>
 /* ONAROOM v9 · orbs, no panels, no outlines */
@@ -3338,7 +3338,7 @@ try { if (sessionStorage.getItem('onaroom.host')) { sessionStorage.removeItem('o
   q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); q.blur(); begin(); } e.stopPropagation(); });
   let x0 = 0; $('mspot').addEventListener('pointerdown', e => { x0 = e.clientX; }); $('mspot').addEventListener('pointerup', e => { if (I.classList.contains('quick') && !started && Math.abs(e.clientX - x0) < 8) begin(); });
   const Q = $('q'), put = (box, st, em, word, label, f) => { const d = document.createElement('div'); d.className = 'qo'; d.innerHTML = '<b>' + word + '</b>'; d.appendChild(orbBtn(st, 56, em, label, f)); $(box).appendChild(d); return d; };
-  $('qjoin').textContent = '✚ join ' + (CODE === 'lobby' ? 'the lobby' : CODE); $('qjoin').addEventListener('click', () => begin());
+  $('qjoin').textContent = '✚ join ' + (CODE === 'lobby' ? 'the lobby' : CODE.replace(/-[3-9abc][0-5][0-3]p?(f[0-7])?(g[0-4])?$/, '')); $('qjoin').addEventListener('click', () => begin());
   const pick = on => { $('qpick').classList.toggle('on', on); orb.classList.toggle('on', on); if (on) { $('qhow').classList.remove('on'); how.classList.remove('on'); pickUI(); } };
   const pickUI = () => { const c = $('qcols'), t = $('qstys'); c.textContent = t.textContent = '';
     ORBS.forEach((o, i) => { const b = orbBtn(stopsOf(o.c), 40, '', 'colour ' + (i + 1), () => { myoColour(i); pickUI(); }); b.classList.toggle('on', i === MYO.oi); c.appendChild(b); });
